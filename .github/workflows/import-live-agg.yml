@@ -14,14 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch playlist
+      - name: Fetch files
         run: |
           curl -fsSL "https://aka.doubaocdn.com/s/HE6jYnUsxQ" -o live_agg.txt
-          wc -c live_agg.txt
-          head -3 live_agg.txt
+          curl -fsSL "https://aka.doubaocdn.com/s/B2dt484AoB" -o tvconfig-agg.json
+          wc -c live_agg.txt tvconfig-agg.json
+          node -e "JSON.parse(require('fs').readFileSync('tvconfig-agg.json','utf8')); console.log('json ok')"
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live_agg.txt
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "add merged live playlist from tvbox-agg (948 channels)" && git push; fi
+          git add live_agg.txt tvconfig-agg.json
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "add merged live playlist and enhanced subscription from tvbox-agg" && git push; fi
