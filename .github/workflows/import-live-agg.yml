@@ -1,0 +1,27 @@
+name: import-live-agg
+
+on:
+  push:
+    paths:
+      - .github/workflows/import-live-agg.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch playlist
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/HE6jYnUsxQ" -o live_agg.txt
+          wc -c live_agg.txt
+          head -3 live_agg.txt
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live_agg.txt
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "add merged live playlist from tvbox-agg (948 channels)" && git push; fi
